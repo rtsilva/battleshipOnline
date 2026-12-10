@@ -41,29 +41,26 @@ finds the backend on that same host at port 8000, so no configuration is needed.
 
 Tests: `cd backend && pytest`, and `cd frontend && npm run lint && npm run build`.
 
-## Deploy for free
+## Deploy for free (Render)
 
-GitHub Pages can only host static files, so there are three pieces:
+Everything runs on Render's free plan, defined in `render.yaml`:
 
-| Piece | Where | Cost |
+| Piece | Render resource | Notes |
 |---|---|---|
-| React frontend | GitHub Pages | free |
-| Python backend | Render web service (free plan) | free, sleeps after ~15 min idle (first request takes up to a minute) |
-| Database | Neon (or Supabase) Postgres | free tier. Render's own disk is wiped on restart, so SQLite cannot hold records there |
+| React frontend | Static site `battleship` | free |
+| Python backend | Web service `battleship-api` | sleeps after ~15 min idle (first request takes up to a minute) |
+| Database | Postgres `battleship-db` | free databases **expire after 30 days**, which deletes the leaderboard and match history |
 
-Check each provider's current free-tier terms before relying on them.
+Check Render's current free-tier terms before relying on them.
 
-1. **Database.** Create a free Postgres project on [Neon](https://neon.tech) and copy the connection string.
-2. **Backend.** In Render choose New -> Blueprint and select this repo (it reads `render.yaml`). When asked, set:
-   - `DATABASE_URL`: the Neon connection string
-   - `ALLOWED_ORIGINS`: `https://<your-github-username>.github.io`
+1. Push this repo to GitHub.
+2. In Render choose New -> Blueprint, select this repo and apply. There is nothing to fill in.
+3. Open `https://battleship.onrender.com`. Both players use that URL; enter a username, one clicks **Create game**
+   and shares the 4-letter code (or the invite link), the other joins with it.
 
-   Note the service URL, e.g. `https://battleship-api.onrender.com`.
-3. **Frontend.** In the GitHub repo: Settings -> Pages -> Source: **GitHub Actions**, then Settings -> Secrets and
-   variables -> Actions -> **Variables** -> add `VITE_SERVER_URL` = your Render URL. Push to `main` (or run the
-   workflow manually). The site appears at `https://<your-github-username>.github.io/<repo-name>/`.
-4. Both players open that URL and enter a username. One clicks **Create game** and shares the 4-letter code (or
-   the invite link); the other joins with it.
+`render.yaml` assumes the services get the names `battleship` and `battleship-api`. If Render adds a suffix because
+a name is taken, edit `ALLOWED_ORIGINS` (the frontend's URL) and `VITE_SERVER_URL` (the backend's URL) in
+`render.yaml` or in the Render dashboard, then redeploy.
 
 ## How it works
 

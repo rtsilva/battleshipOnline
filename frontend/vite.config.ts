@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// VITE_BASE is "/<repo-name>/" when building for GitHub Pages, "/" otherwise.
+// VITE_BASE sets the public path if the site is served from a subpath; "/" by default.
 export default defineConfig({
   base: process.env.VITE_BASE ?? '/',
   plugins: [react()],

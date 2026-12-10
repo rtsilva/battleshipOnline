@@ -1,0 +1,19 @@
+# Render Blueprint for the Python backend (free plan).
+# Dashboard: New -> Blueprint -> pick this repo. Render then asks for the two
+# values marked `sync: false`.
+services:
+  - type: web
+    name: battleship-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL # Postgres connection string from Neon or Supabase
+        sync: false
+      - key: ALLOWED_ORIGINS # e.g. https://rtsilva.github.io (no path, no trailing slash)
+        sync: false
